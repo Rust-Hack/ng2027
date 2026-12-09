@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Какой ты мультяшный герой</title>
+<meta name="claude:search" content="Новогодний семейный тест из десяти вопросов: по ответам определяет, какой ты мультяшный герой (Шрек, Винни-Пух, Карлсон, Эльза и другие). Показывает карточку героя с предсказанием на 2027 год, а семейное табло сравнивает всех участников. Тёмная новогодняя страница со снегом и гирляндой, похожа на викторину или тест-развлечение.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one night-sky column, garland as progress, the hero medallion as the single bold moment. */
+:root {
+  --night: #0f1733;
+  --night-2: #19244f;
+  --night-3: #243272;
+  --snow: #f4f7ff;
+  --muted: #a3b2e2;
+  --mandarin: #ff8a1f;
+  --ribbon: #ff4d6a;
+  --pine: #35b585;
+  --gold: #ffd25e;
+  --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --font-body: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: radial-gradient(1200px 700px at 50% -10%, var(--night-3), var(--night) 60%) fixed, var(--night);
+  color: var(--snow);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.app { position: relative; z-index: 1; width: 100%; max-width: 580px; margin: 0 auto; padding: 22px 16px 60px; }
+.app.wide { max-width: 1100px; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.hidden { display: none !important; }
+
+/* top bar */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; font-size: 14px; color: var(--muted); }
+.count { font-variant-numeric: tabular-nums; }
+.count b { color: var(--gold); font-weight: 600; }
+.linkbtn { background: none; border: 0; padding: 6px 2px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+.linkbtn:hover { color: var(--snow); }
+
+/* start */
+.hero-title { font-size: clamp(34px, 9.5vw, 54px); font-weight: 800; letter-spacing: -0.02em; margin: 6px 0 14px; }
+.hero-title em { font-style: normal; color: var(--mandarin); }
+.lead { color: var(--muted); max-width: 46ch; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 26px; padding: 0; list-style: none; }
+.facts li { border: 1px solid #ffffff26; border-radius: 99px; padding: 5px 12px; font-size: 14px; color: var(--snow); background: #ffffff0d; }
+.field { display: grid; gap: 8px; margin-bottom: 16px; }
+.field label { font-size: 14px; color: var(--muted); }
+.field input { width: 100%; font: inherit; font-size: 18px; padding: 14px 16px; border-radius: 14px; border: 2px solid #ffffff2e; background: #0f1733cc; color: var(--snow); }
+.field input:focus { border-color: var(--mandarin); outline: none; }
+.btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; border: 0; border-radius: 16px; padding: 16px 22px; font-family: var(--font-display); font-weight: 700; font-size: 15px; background: var(--mandarin); color: #2a1200; box-shadow: 0 6px 0 #b85d00, 0 12px 24px #0006; transition: transform .12s, box-shadow .12s; width: 100%; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(5px); box-shadow: 0 1px 0 #b85d00, 0 4px 10px #0006; }
+.btn.ghost { background: #ffffff14; color: var(--snow); box-shadow: inset 0 0 0 2px #ffffff2e; }
+.btn.ghost:active { transform: translateY(2px); }
+.btn.small { font-size: 13px; padding: 12px 16px; width: auto; }
+.btn-row { display: grid; gap: 12px; }
+.btn-row.two { grid-template-columns: 1fr 1fr; }
+@media (max-width: 440px) { .btn-row.two { grid-template-columns: 1fr; } }
+
+/* garland progress */
+.garland { position: relative; display: flex; justify-content: space-between; align-items: flex-start; height: 44px; margin: 4px 2px 26px; }
+.garland::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 14px; border-top: 2px solid #ffffff40; border-radius: 50% / 100% 100% 0 0; }
+.bulb { position: relative; width: 14px; height: 20px; margin-top: 12px; border-radius: 50% 50% 55% 55%; background: #ffffff1c; transition: background .3s, box-shadow .3s, transform .3s; }
+.bulb::before { content: ""; position: absolute; left: 3px; top: -6px; width: 8px; height: 7px; background: #ffffff40; border-radius: 2px; }
+.bulb.on { transform: scale(1.1); }
+.bulb.c0.on { background: var(--mandarin); box-shadow: 0 0 14px 3px #ff8a1f99; }
+.bulb.c1.on { background: var(--ribbon); box-shadow: 0 0 14px 3px #ff4d6a99; }
+.bulb.c2.on { background: var(--pine); box-shadow: 0 0 14px 3px #35b58599; }
+.bulb.c3.on { background: var(--gold); box-shadow: 0 0 14px 3px #ffd25e99; }
+.bulb.now { background: var(--snow); box-shadow: 0 0 14px 3px #ffffff80; }
+
+/* quiz */
+.qnum { font-size: 14px; color: var(--muted); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.question { font-size: clamp(22px, 5.6vw, 30px); font-weight: 700; margin-bottom: 22px; letter-spacing: -0.01em; }
+.options { display: grid; gap: 12px; }
+.opt { text-align: left; border: 2px solid #ffffff26; background: #ffffff0f; border-radius: 16px; padding: 15px 18px; font-size: 17px; line-height: 1.35; transition: background .15s, border-color .15s, transform .12s; }
+.opt:hover { background: #ffffff1c; border-color: #ffffff55; }
+.opt:active { transform: scale(0.99); }
+.opt.picked { background: #ff8a1f33; border-color: var(--mandarin); }
+.quiz-foot { margin-top: 20px; }
+
+/* result */
+.result { text-align: center; }
+.kicker { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+.medal { position: relative; width: 210px; height: 210px; margin: 14px auto 18px; border-radius: 50%; display: grid; place-items: center; font-size: 104px; line-height: 1; box-shadow: 0 0 0 6px #ffffff2e, 0 0 0 12px #ffffff14, 0 20px 60px #0008; animation: pop .7s cubic-bezier(.2,1.4,.4,1) both; }
+.medal::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #ffffff55, transparent 50%); }
+.medal span { filter: drop-shadow(0 6px 8px #0006); }
+@keyframes pop { from { transform: scale(.3) rotate(-14deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+.hname { font-size: clamp(34px, 9vw, 50px); font-weight: 800; letter-spacing: -0.02em; }
+.hfrom { color: var(--muted); font-size: 14px; margin: 6px 0 10px; }
+.match { display: inline-block; font-family: var(--font-display); font-weight: 700; font-size: 14px; padding: 6px 14px; border-radius: 99px; background: var(--gold); color: #3a2a00; margin-bottom: 16px; }
+.htag { max-width: 44ch; margin: 0 auto 22px; font-size: 18px; }
+.panel { text-align: left; background: #ffffff10; border: 1px solid #ffffff1f; border-radius: 18px; padding: 18px; margin-bottom: 14px; }
+.panel h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; font-weight: 700; }
+.panel p + p { margin-top: 8px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 440px) { .split { grid-template-columns: 1fr; gap: 0; } }
+.bars { display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: 82px 1fr 28px; align-items: center; gap: 10px; font-size: 14px; }
+.bar .track { height: 10px; border-radius: 99px; background: #ffffff1a; overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--mandarin), var(--gold)); width: 0; transition: width .9s cubic-bezier(.2,.8,.2,1); }
+.bar .num { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.prophecy { background: linear-gradient(135deg, #ff8a1f26, #ff4d6a26); border-color: #ff8a1f66; }
+.prophecy h3 { color: var(--mandarin); }
+.also { color: var(--muted); font-size: 15px; margin: 4px 0 20px; }
+.also b { color: var(--snow); font-weight: 600; }
+.saved-note { color: var(--pine); font-size: 14px; margin: 0 0 14px; }
+
+/* board */
+.board-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 22px; }
+.board-head h2 { font-size: clamp(28px, 6vw, 42px); font-weight: 800; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin-bottom: 26px; }
+.pcard { position: relative; border-radius: 20px; padding: 18px 14px 16px; text-align: center; color: #fff; overflow: hidden; box-shadow: 0 10px 30px #0006; animation: rise .5s both; }
+.pcard::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 25% 10%, #ffffff40, transparent 55%); pointer-events: none; }
+@keyframes rise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.pcard .emo { font-size: 58px; line-height: 1.1; filter: drop-shadow(0 4px 6px #0005); }
+.pcard .who { font-family: var(--font-display); font-weight: 700; font-size: 16px; margin-top: 8px; text-shadow: 0 2px 6px #0006; word-break: break-word; }
+.pcard .as { font-size: 14px; opacity: .92; margin-top: 2px; }
+.pcard .pc { font-size: 13px; opacity: .85; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.pcard .del { position: absolute; right: 8px; top: 8px; z-index: 2; border: 0; background: #0005; color: #fff; border-radius: 99px; min-width: 28px; height: 28px; font-size: 14px; padding: 0 8px; }
+.awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.award { background: #ffffff10; border: 1px solid #ffffff1f; border-radius: 16px; padding: 14px 16px; }
+.award small { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+.award strong { font-family: var(--font-display); font-size: 16px; }
+.family-hero { display: flex; gap: 18px; align-items: center; background: linear-gradient(135deg, #35b58533, #ffd25e26); border: 1px solid #35b58566; border-radius: 20px; padding: 18px; margin-bottom: 20px; }
+.family-hero .emo { font-size: 64px; line-height: 1; }
+.family-hero small { color: var(--muted); display: block; }
+.family-hero strong { font-family: var(--font-display); font-size: 22px; display: block; margin: 2px 0; }
+.pcard.old { animation: none; }
+.sync { font-size: 14px; color: var(--muted); margin-top: 14px; }
+.board-head .sync { margin-top: 6px; }
+.sync.live::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--pine); box-shadow: 0 0 8px var(--pine); margin-right: 8px; }
+.saved-note.warn { color: var(--gold); }
+.empty { text-align: center; color: var(--muted); padding: 40px 10px; border: 2px dashed #ffffff2e; border-radius: 20px; margin-bottom: 20px; }
+
+/* modal */
+.modal { position: fixed; inset: 0; z-index: 10; background: #060b1ee6; display: grid; place-items: center; padding: 16px; overflow-y: auto; }
+.modal-in { max-width: 420px; width: 100%; text-align: center; display: grid; gap: 12px; }
+.modal img { width: 100%; height: auto; border-radius: 16px; box-shadow: 0 20px 60px #000a; }
+.modal p { color: var(--muted); font-size: 15px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .medal, .pcard { animation: none; }
+  .bar .fill { transition: none; }
+}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main class="app" id="app"></main>
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-label="Картинка героя">
+  <div class="modal-in">
+    <img id="modal-img" alt="Карточка героя для сохранения">
+    <p>Нажми на картинку и удерживай, чтобы сохранить её в телефон или отправить в семейный чат.</p>
+    <button class="btn ghost" id="modal-close" type="button">Закрыть</button>
+  </div>
+</div>
+
+<script>
+/* ---------- данные ---------- */
+const AXES = ["Отвага", "Тепло", "Хитрость", "Задор", "Мечта"];
+const KEYS = ["O", "T", "H", "Z", "M"];
+
+const HEROES = [
+  { id: "shrek", name: "Шрек", from: "«Шрек»", emoji: "🧌", c1: "#6a9a2a", c2: "#2d5a1c", v: [6,7,3,3,6],
+    tag: "Снаружи ворчит, внутри мягкий, как оладушек. Семью защитит от кого угодно и сделает вид, что ему всё равно.",
+    strong: "Надёжный, честный, настоящий. Слово держит лучше всех.",
+    weak: "Слишком любит своё болото. Вытащить его на ёлку уже подвиг.",
+    task: "Обними того, кто рядом, и скажи «ну ладно, ты ничего». Для Шрека это максимум нежности.",
+    prophecy: "В 2027-м в твоё «болото» нагрянут гости, и неожиданно окажется, что с ними весело." },
+  { id: "donkey", name: "Осёл", from: "«Шрек»", emoji: "🐴", c1: "#9a8a7a", c2: "#5b4a3a", v: [3,6,2,9,5],
+    tag: "Говорит без остановки, любит всех подряд и ни капли не обижается. Без него любая компания тише.",
+    strong: "Заряжает всех вокруг и мирит самых упрямых.",
+    weak: "Не всегда замечает, что пора помолчать.",
+    task: "Расскажи самую смешную историю этого года, даже если никто не просил.",
+    prophecy: "В 2027-м ты заведёшь минимум трёх новых друзей. Один из них будет случайный." },
+  { id: "pooh", name: "Винни-Пух", from: "«Винни-Пух»", emoji: "🐻", c1: "#e8a33a", c2: "#b3541e", v: [1,9,3,4,8],
+    tag: "Умеет радоваться мелочам: горшочку мёда, хорошей компании и тому, что сегодня никуда не надо спешить.",
+    strong: "Тёплый, доверчивый, никого не осуждает.",
+    weak: "Может съесть половину новогоднего стола до курантов.",
+    task: "Найди в холодильнике что-то вкусное и поделись с тем, кто ещё не пробовал.",
+    prophecy: "В 2027-м самый лучший день случится без всякого повода, зато с тортом." },
+  { id: "karlson", name: "Карлсон", from: "«Малыш и Карлсон»", emoji: "🚁", c1: "#e4572e", c2: "#7a1f3d", v: [3,2,7,9,4],
+    tag: "Лучший в мире специалист по всему. Приземляется ровно тогда, когда на столе варенье.",
+    strong: "Обаяние и энергия на троих.",
+    weak: "Любит прихвастнуть и забывает про остальных.",
+    task: "Объяви «спокойствие, только спокойствие» и затей самый нелепый конкурс вечера.",
+    prophecy: "В 2027-м ты решишь, что у тебя получится всё, и это окажется правдой. Ну, почти всё." },
+  { id: "cheb", name: "Чебурашка", from: "«Крокодил Гена и его друзья»", emoji: "🧸", c1: "#b58a5a", c2: "#6b4a2e", v: [2,8,2,4,9],
+    tag: "Милый, любопытный и немного потерянный. Всё на свете ему в диковинку.",
+    strong: "Искренность и доброта, перед которой не устоять.",
+    weak: "Теряется, когда на него смотрят все сразу.",
+    task: "Попроси каждого родственника рассказать, какой подарок он хотел в детстве.",
+    prophecy: "В 2027-м у тебя появится друг, с которым можно построить свой Дом дружбы." },
+  { id: "gena", name: "Крокодил Гена", from: "«Крокодил Гена и его друзья»", emoji: "🐊", c1: "#3aa56b", c2: "#1a5a4a", v: [3,8,4,2,8],
+    tag: "Играет на гармошке, заваривает чай и всегда готов выслушать. Тихая опора семьи.",
+    strong: "Мудрый, добрый, держит слово.",
+    weak: "Слишком вежлив, чтобы сказать «нет».",
+    task: "Спой любимую песню, а если не поётся, хотя бы подпевай. Гармошка по желанию.",
+    prophecy: "В 2027-м одиночество обойдёт тебя стороной: рядом всегда найдутся чайник и друг." },
+  { id: "cinderella", name: "Золушка", from: "«Золушка»", emoji: "👠", c1: "#7ec8ff", c2: "#5b4bdb", v: [5,6,3,3,8],
+    tag: "Трудится без жалоб, мечтает о чуде и верит, что оно обязательно случится. А потом само находит туфельку.",
+    strong: "Терпение, доброта и вера в лучшее.",
+    weak: "Слишком долго молчит о том, чего хочет.",
+    task: "Скажи вслух, о чём ты мечтаешь в новом году. Желание, сказанное при всех, сбывается чаще.",
+    prophecy: "В 2027-м придёт то самое чудо, которого ты ждал. Главное, не убегай с бала в последнюю секунду." },
+  { id: "mickey", name: "Микки Маус", from: "Disney", emoji: "🐭", c1: "#ff5a5a", c2: "#a3162e", v: [5,7,3,7,3],
+    tag: "Весёлый, добрый и всегда в хорошем настроении. Знает, что любую беду лучше встречать с улыбкой.",
+    strong: "Оптимизм и умение дружить.",
+    weak: "Иногда слишком спешит помогать всем сразу.",
+    task: "Улыбнись каждому за столом и скажи что-то хорошее. Каждому, без исключений.",
+    prophecy: "В 2027-м у тебя будет много поводов для смеха, и ты сам станешь причиной половины." },
+  { id: "masha", name: "Маша", from: "«Маша и Медведь»", emoji: "👧", c1: "#ff7aa8", c2: "#c4256a", v: [4,3,7,9,2],
+    tag: "Неугомонная, любопытная и находчивая. Если Маша зашла в гости, тихо уже не будет.",
+    strong: "Энергия и находчивость.",
+    weak: "Не умеет сидеть на месте, и посуда это знает.",
+    task: "Придумай новую игру для всей семьи и объясни правила так, чтобы поняли все.",
+    prophecy: "В 2027-м ты затеешь что-то грандиозное, и все вокруг будут очень удивлены." },
+  { id: "matroskin", name: "Кот Матроскин", from: "«Трое из Простоквашино»", emoji: "🐈", c1: "#8a8f9a", c2: "#3a4256", v: [4,5,10,3,3],
+    tag: "Практичный, хозяйственный и считает каждую копейку. Зато у него всегда есть молоко.",
+    strong: "Хватка и смекалка в любом деле.",
+    weak: "Бывает прижимист даже в мелочах.",
+    task: "Раздели последний мандарин поровну между всеми. Да, это подвиг.",
+    prophecy: "В 2027-м ты заведёшь то самое дело, о котором мечтал. Корова по желанию." },
+  { id: "wolf", name: "Волк", from: "«Ну, погоди!»", emoji: "🐺", c1: "#6a7ab8", c2: "#2d2f6b", v: [7,3,5,6,4],
+    tag: "Хулиган с сердцем. Шумный, настойчивый, вечно в погоне, зато с харизмой.",
+    strong: "Напор и обаяние.",
+    weak: "Постоянно попадает в собственные ловушки.",
+    task: "Надень самую нелепую новогоднюю шапку и носи её весь вечер.",
+    prophecy: "В 2027-м ты поймаешь свою цель, пусть и не с первого раза." },
+  { id: "hare", name: "Заяц", from: "«Ну, погоди!»", emoji: "🐇", c1: "#ff9a5a", c2: "#c4421e", v: [5,4,8,6,2],
+    tag: "Быстрый, изворотливый, всегда на шаг впереди. Умеет выйти сухим из воды.",
+    strong: "Ловкость и находчивость.",
+    weak: "Любит подразнить тех, кто и так сердит.",
+    task: "Загадай всем загадку и не говори ответ, пока не угадают.",
+    prophecy: "В 2027-м ты ускользнёшь от всех неприятностей, а потом спокойно вернёшься за морковкой." },
+  { id: "luntik", name: "Лунтик", from: "«Лунтик»", emoji: "🌛", c1: "#c08aff", c2: "#5a2fb0", v: [2,7,2,7,7],
+    tag: "Упал с Луны и всех удивил. Любопытный, добрый и очень любит друзей.",
+    strong: "Открытость и доброта.",
+    weak: "Верит всем подряд.",
+    task: "Задай родным вопрос, на который сам не знаешь ответа.",
+    prophecy: "В 2027-м ты откроешь то, чего раньше не замечал: в человеке, в городе или в себе." },
+  { id: "mowgli", name: "Маугли", from: "«Маугли»", emoji: "🐆", c1: "#d9a441", c2: "#2f7a4a", v: [8,5,5,4,3],
+    tag: "Вырос среди волков, ничего не боится и всегда находит друзей, даже там, где их не ждёшь.",
+    strong: "Смелость и умение дружить с кем угодно.",
+    weak: "Иногда слишком самостоятельный и не просит помощи.",
+    task: "Познакомься с кем-нибудь из родственников, о ком почти ничего не знаешь, и узнай одну новую историю.",
+    prophecy: "В 2027-м ты окажешься в новом месте, и оно очень быстро станет своим." },
+  { id: "sharik", name: "Шарик", from: "«Трое из Простоквашино»", emoji: "🐕", c1: "#d9b26a", c2: "#8a5a2e", v: [4,5,3,6,7],
+    tag: "Добродушный мечтатель с ружьём и фотоаппаратом. Всегда в хорошем настроении и в поисках приключения.",
+    strong: "Лёгкий характер и фантазия.",
+    weak: "Мечты порой уводят его от дел.",
+    task: "Сделай самое смешное фото за столом, и пусть все скажут «сыр».",
+    prophecy: "В 2027-м ты найдёшь своё любимое занятие, и оно приведёт тебя к новым друзьям." },
+  { id: "fyodor", name: "Дядя Фёдор", from: "«Трое из Простоквашино»", emoji: "🧒", c1: "#ffb347", c2: "#c4462a", v: [7,5,6,4,3],
+    tag: "Самостоятельный не по годам. Договорится с котом, псом и взрослыми, и его послушают все.",
+    strong: "Смелость и умение договариваться.",
+    weak: "Упрямый как никто.",
+    task: "Помири всех, у кого есть старая обида. Хватит нести её в новый год.",
+    prophecy: "В 2027-м ты соберёшь команду, с которой не страшно ни в деревню, ни на край света." },
+  { id: "ilya", name: "Илья Муромец", from: "«Три богатыря»", emoji: "🛡️", c1: "#c9a24a", c2: "#6b3a1e", v: [9,5,3,3,5],
+    tag: "Богатырь, который защищает своих и никогда не бросает в беде. Силён, спокоен и надёжен.",
+    strong: "Храбрость и надёжность.",
+    weak: "Привык всё решать сам и не любит советов.",
+    task: "Возьми на себя самое сложное дело вечера, например, нарезать огромный торт на всех.",
+    prophecy: "В 2027-м ты справишься с тем, что долго откладывал, и станешь для семьи ещё надёжнее." },
+  { id: "santa", name: "Дед Мороз", from: "Редкий герой", emoji: "🎅", c1: "#e23b4a", c2: "#8a1a2e", v: [5,6,5,4,5],
+    tag: "Это очень редкий результат. Дед Мороз не про один характер, а про всё сразу: мудрость, доброта и свой мешок чудес.",
+    strong: "Баланс во всём.",
+    weak: "Все ждут от него только подарков.",
+    task: "Подари каждому в семье доброе пожелание на 2027-й.",
+    prophecy: "В 2027-м всё сложится, потому что ты умеешь быть и сильным, и добрым." }
+];
+
+function o(text, s) { const v = [0,0,0,0,0]; s.split(" ").forEach(p => { v[KEYS.indexOf(p[0])] = +p[1]; }); return { t: text, v }; }
+const QUESTIONS = [
+  { q: "Новый год, 23:30. Стол накрыт. Что делаешь?", a: [
+    o("Проверяю, всё ли готово, и подкладываю всем салат", "T2 H1"),
+    o("Включаю музыку и поднимаю всех танцевать", "Z2 O1"),
+    o("Смотрю в окно на огоньки и загадываю желание", "M2 T1"),
+    o("Придумываю, как незаметно стащить мандарины до курантов", "H2 Z1") ] },
+  { q: "В полночь отключили свет. Что ты делаешь?", a: [
+    o("Иду искать фонарик и чинить пробки", "O2 H1"),
+    o("Зажигаю свечи и рассказываю истории", "M2 Z1"),
+    o("Кричу «Ура!», теперь начнётся самое интересное", "Z2 O1"),
+    o("Обнимаю ближайшего родственника, чтобы никто не боялся", "T2 O1") ] },
+  { q: "Подарок оказался совсем не тем, что ты хотел. Твоя реакция?", a: [
+    o("Улыбаюсь и благодарю: главное, что про меня вспомнили", "T2 M1"),
+    o("Уже думаю, кому его выгоднее передарить", "H2 Z1"),
+    o("Смеюсь вслух и показываю всем, какая это прелесть", "Z2 T1"),
+    o("Сочиняю про него историю, и подарок оживает", "M2 H1") ] },
+  { q: "По дороге в гости машина встала посреди леса. Что дальше?", a: [
+    o("Выхожу первым и разбираюсь, в чём дело", "O2 H1"),
+    o("Достаю бутерброды и термос: переждём", "T2 Z1"),
+    o("Предлагаю пойти через сугробы, это же приключение", "Z2 M1"),
+    o("Ищу в телефоне, кто нас вытащит и за сколько", "H2 O1") ] },
+  { q: "Что ты чаще всего делаешь на семейных посиделках?", a: [
+    o("Рассказываю истории, и все хохочут", "Z2 H1"),
+    o("Слушаю других и подливаю всем чай", "T2 M1"),
+    o("Организую конкурсы и командую", "O2 Z1"),
+    o("Тихо сижу и вынашиваю гениальный план", "H2 M1") ] },
+  { q: "Какая у тебя суперсила?", a: [
+    o("Я ничего не боюсь", "O2 Z1"),
+    o("Рядом со мной всем становится спокойнее", "T2 O1"),
+    o("Всегда найду выход из любой ситуации", "H2 O1"),
+    o("Вижу волшебство в самых обычных вещах", "M2 T1") ] },
+  { q: "Какой новогодний салат про тебя?", a: [
+    o("Оливье: классика, на которой держится семья", "T2 O1"),
+    o("Селёдка под шубой: слои, тайны и глубина", "H2 M1"),
+    o("Мандарины и шампанское, остальное потом", "Z2 M1"),
+    o("Новый рецепт: сегодня в салате будет ананас и сгущёнка", "O2 Z1") ] },
+  { q: "Выпал первый настоящий снег. Что делаешь?", a: [
+    o("Леплю самого большого снеговика в округе", "O2 Z1"),
+    o("Иду гулять один и слушаю тишину", "M2 T1"),
+    o("Устраиваю снежную битву", "Z2 O1"),
+    o("Прячусь за сугробом и готовлю засаду", "H2 Z1") ] },
+  { q: "Какое у тебя главное желание на 2027-й?", a: [
+    o("Чтобы все рядом были здоровы и счастливы", "T2 M1"),
+    o("Чтобы случилось что-то невероятное", "M2 Z1"),
+    o("Покорить новую вершину", "O2 H1"),
+    o("Чтобы всё получалось само, а я только радовался", "H2 T1") ] },
+  { q: "Бьют куранты. Что делаешь ты?", a: [
+    o("Уже открываю шампанское", "Z2 O1"),
+    o("Зажмуриваюсь и загадываю желание до последнего удара", "M2 Z1"),
+    o("Смотрю на лица родных", "T2 M1"),
+    o("Проверяю, все ли успели налить и записать желание", "H2 T1") ] }
+];
+const MAXAX = KEYS.map((_, i) => QUESTIONS.reduce((s, q) => s + Math.max(...q.a.map(x => x.v[i])), 0));
+
+/* ---------- расчёт ---------- */
+function computeVec(answers) {
+  const raw = [0,0,0,0,0];
+  answers.forEach((ai, qi) => QUESTIONS[qi].a[ai].v.forEach((x, i) => { raw[i] += x; }));
+  const norm = raw.map((x, i) => x / MAXAX[i]);
+  const sum = norm.reduce((a, b) => a + b, 0) || 1;
+  const base = norm.map(x => x * 25 / sum);
+  return base.map(x => Math.max(0, Math.min(10, +(5 + (x - 5) * 2.2).toFixed(2))));
+}
+const dist = (a, b) => Math.sqrt(a.reduce((s, x, i) => s + (x - b[i]) ** 2, 0));
+function rank(vec) {
+  const santa = HEROES.find(h => h.id === "santa");
+  const flat = dist(vec, santa.v) < 2.2;
+  return HEROES.filter(h => flat || h.id !== "santa").map(h => ({ h, d: dist(vec, h.v) })).sort((a, b) => a.d - b.d);
+}
+const pctOf = d => Math.max(58, Math.min(99, Math.round(99 - d * 4.2)));
+const heroById = id => HEROES.find(h => h.id === id);
+
+/* ---------- хранилище ---------- */
+const KEY = "ng2027-family";
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { players: [], last: "" }; } catch (e) { return { players: [], last: "" }; } }
+function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+let store = load();
+let memory = { players: store.players.slice() };
+
+/* ---------- общая база (если доступна) ---------- */
+let playersCol = null, shared = false, view = "start";
+const seen = new Set();
+const validPlayer = p => p && typeof p.id === "string" && typeof p.name === "string" && heroById(p.hero) && heroById(p.second) && Array.isArray(p.vec) && p.vec.length === 5 && p.vec.every(x => typeof x === "number") && typeof p.pct === "number";
+function hashName(n) { let h = 5381; const s = n.toLowerCase(); for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return "p" + h.toString(36); }
+function syncLabel() {
+  return shared ? "Общее табло включено: герои с других телефонов появляются сами." : "Табло пока только на этом устройстве.";
+}
+/* Адрес базы Firebase Realtime Database, например "https://my-project-default-rtdb.europe-west1.firebasedatabase.app". Пусто: табло только на этом устройстве. */
+const DB_URL = "https://ng2027-family-default-rtdb.europe-west1.firebasedatabase.app";
+let lastSnap = "";
+function applyPlayers(list) {
+  const next = list.filter(validPlayer).sort((a, b) => a.t - b.t);
+  const snap = JSON.stringify(next);
+  const first = !shared;
+  shared = true;
+  if (snap === lastSnap && !first) return;
+  lastSnap = snap;
+  memory.players = next;
+  if (view === "board") screenBoard(true);
+  else if (view === "start") {
+    const b = document.getElementById("board"), s = document.getElementById("sync-start");
+    if (b) b.textContent = "Семейное табло" + (next.length ? " (" + next.length + ")" : "");
+    if (s) { s.textContent = syncLabel(); s.classList.add("live"); }
+  }
+}
+async function pollPlayers() {
+  try {
+    const r = await fetch(DB_URL.replace(/\/+$/, "") + "/players.json", { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    applyPlayers(data ? Object.values(data) : []);
+  } catch (e) {}
+}
+async function connectShared() {
+  if (!DB_URL) return;
+  const base = DB_URL.replace(/\/+$/, "") + "/players/";
+  const check = r => { if (!r.ok) throw new Error(r.status); return r; };
+  playersCol = { doc: id => ({
+    set: p => fetch(base + id + ".json", { method: "PUT", body: JSON.stringify(p) }).then(check).then(pollPlayers),
+    delete: () => fetch(base + id + ".json", { method: "DELETE" }).then(check)
+  }) };
+  await pollPlayers();
+  setInterval(pollPlayers, 3000);
+}
+
+/* ---------- состояние ---------- */
+const app = document.getElementById("app");
+let S = { name: "", idx: 0, answers: [], current: null };
+let timer = null;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function setWide(w) { app.classList.toggle("wide", !!w); }
+
+function countdownHTML() {
+  const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
+  const left = target - Date.now();
+  if (left <= 0) return "С Новым годом!";
+  const d = Math.floor(left / 864e5), h = Math.floor(left / 36e5) % 24, m = Math.floor(left / 6e4) % 60, s = Math.floor(left / 1e3) % 60;
+  const p = n => String(n).padStart(2, "0");
+  const dayWord = (n) => { const a = n % 10, b = n % 100; return (b > 10 && b < 15) ? "дней" : a === 1 ? "день" : (a > 1 && a < 5) ? "дня" : "дней"; };
+  return `До Нового года: <b>${d > 0 ? d + " " + dayWord(d) + " " : ""}${p(h)}:${p(m)}:${p(s)}</b>`;
+}
+function startClock() {
+  clearInterval(timer);
+  const tick = () => { const el = document.getElementById("count"); if (el) el.innerHTML = countdownHTML(); };
+  tick(); timer = setInterval(tick, 1000);
+}
+function topbar(extra) {
+  return `<div class="top"><span class="count" id="count"></span>${extra || ""}</div>`;
+}
+
+/* ---------- экраны ---------- */
+function screenStart() {
+  view = "start";
+  setWide(false);
+  const n = memory.players.length;
+  app.innerHTML = `
+    ${topbar()}
+    <h1 class="hero-title">Какой ты <em>мультяшный</em> герой?</h1>
+    <p class="lead">Новогодний тест для своих. Отвечай не думая, как первое пришло в голову. В конце узнаешь, кто ты, и получишь предсказание на 2027 год.</p>
+    <ul class="facts"><li>10 вопросов</li><li>3 минуты</li><li>18 героев, один из них редкий</li></ul>
+    <div class="field">
+      <label for="name">Как тебя зовут?</label>
+      <input id="name" type="text" maxlength="20" autocomplete="off" placeholder="Например, Мама" value="${esc(store.last || "")}">
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="go" type="button">Начать тест</button>
+      <button class="btn ghost" id="board" type="button">Семейное табло${n ? " (" + n + ")" : ""}</button>
+    </div>
+    <p class="sync ${shared ? "live" : ""}" id="sync-start">${syncLabel()}</p>`;
+  startClock();
+  const input = document.getElementById("name");
+  const go = () => { S = { name: input.value.trim() || "Игрок " + (memory.players.length + 1), idx: 0, answers: [], current: null }; store.last = input.value.trim(); save({ players: memory.players, last: store.last }); screenQuiz(); };
+  document.getElementById("go").onclick = go;
+  input.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  document.getElementById("board").onclick = screenBoard;
+}
+
+function garland() {
+  return `<div class="garland" aria-hidden="true">${QUESTIONS.map((_, i) => `<span class="bulb c${i % 4} ${i < S.idx ? "on" : i === S.idx ? "now" : ""}"></span>`).join("")}</div>`;
+}
+function screenQuiz() {
+  view = "quiz";
+  setWide(false);
+  clearInterval(timer);
+  const q = QUESTIONS[S.idx];
+  const picked = S.answers[S.idx];
+  app.innerHTML = `
+    <div class="top"><span>${esc(S.name)}</span><button class="linkbtn" id="quit" type="button">В начало</button></div>
+    ${garland()}
+    <div class="qnum">Вопрос ${S.idx + 1} из ${QUESTIONS.length}</div>
+    <h2 class="question">${esc(q.q)}</h2>
+    <div class="options">${q.a.map((x, i) => `<button class="opt ${picked === i ? "picked" : ""}" type="button" data-i="${i}">${esc(x.t)}</button>`).join("")}</div>
+    <div class="quiz-foot">${S.idx > 0 ? '<button class="linkbtn" id="back" type="button">← Назад</button>' : ""}</div>`;
+  app.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    S.answers[S.idx] = i;
+    app.querySelectorAll(".opt").forEach(x => x.classList.toggle("picked", x === b));
+    setTimeout(() => { if (S.idx < QUESTIONS.length - 1) { S.idx++; screenQuiz(); } else finish(); }, 260);
+  });
+  document.getElementById("quit").onclick = screenStart;
+  const back = document.getElementById("back");
+  if (back) back.onclick = () => { S.idx--; screenQuiz(); };
+}
+
+function finish() {
+  const vec = computeVec(S.answers);
+  const r = rank(vec);
+  const p = { id: hashName(S.name), name: S.name, hero: r[0].h.id, second: r[1].h.id, vec, pct: pctOf(r[0].d), t: Date.now() };
+  memory.players = memory.players.filter(x => x.id !== p.id);
+  memory.players.push(p);
+  save({ players: memory.players, last: store.last });
+  S.current = p;
+  screenResult(p);
+  const note = () => document.getElementById("sync-note");
+  if (playersCol) {
+    Promise.resolve().then(() => playersCol.doc(p.id).set(p)).then(
+      () => { if (note()) note().textContent = "Ты уже на общем семейном табло."; },
+      () => { if (note()) { note().textContent = "На общее табло отправить не получилось: у тебя нет права записи. Ты видишь себя только на этом телефоне."; note().classList.add("warn"); } }
+    );
+  }
+}
+
+function screenResult(p) {
+  view = "result";
+  setWide(false);
+  clearInterval(timer);
+  const h = heroById(p.hero), h2 = heroById(p.second);
+  app.innerHTML = `
+    <div class="result">
+      <p class="kicker">${esc(p.name)}, ты у нас</p>
+      <div class="medal" style="background:linear-gradient(145deg,${h.c1},${h.c2})"><span>${h.emoji}</span></div>
+      <h2 class="hname">${esc(h.name)}</h2>
+      <p class="hfrom">${esc(h.from)}</p>
+      <div class="match">Совпадение ${p.pct}%</div>
+      <p class="htag">${esc(h.tag)}</p>
+      <div class="split">
+        <div class="panel"><h3>Сильная сторона</h3><p>${esc(h.strong)}</p></div>
+        <div class="panel"><h3>Слабое место</h3><p>${esc(h.weak)}</p></div>
+      </div>
+      <div class="panel"><h3>Твой характер в цифрах</h3>
+        <div class="bars">${AXES.map((a, i) => `<div class="bar"><span>${a}</span><div class="track"><div class="fill" data-w="${Math.round(p.vec[i] * 10)}"></div></div><span class="num">${p.vec[i].toFixed(1)}</span></div>`).join("")}</div>
+      </div>
+      <div class="panel"><h3>Задание на новогоднюю ночь</h3><p>${esc(h.task)}</p></div>
+      <div class="panel prophecy"><h3>Предсказание на 2027 год</h3><p>${esc(h.prophecy)}</p></div>
+      <p class="also">Немного ты ещё и <b>${esc(h2.name)}</b>.</p>
+      <p class="saved-note" id="sync-note">${playersCol ? "Отправляю тебя на общее табло…" : "Ты уже на семейном табло этого устройства."}</p>
+      <div class="btn-row">
+        <button class="btn" id="img" type="button">Картинка для семейного чата</button>
+        <div class="btn-row two">
+          <button class="btn ghost" id="board" type="button">Семейное табло</button>
+          <button class="btn ghost" id="next" type="button">Следующий игрок</button>
+        </div>
+      </div>
+    </div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => app.querySelectorAll(".fill").forEach(f => { f.style.width = f.dataset.w + "%"; })));
+  window.scrollTo(0, 0);
+  document.getElementById("img").onclick = () => showCard(p);
+  document.getElementById("board").onclick = screenBoard;
+  document.getElementById("next").onclick = () => { store.last = ""; screenStart(); document.getElementById("name").value = ""; document.getElementById("name").focus(); };
+}
+
+/* ---------- табло ---------- */
+const AWARDS = [
+  ["Самый бесстрашный", 0], ["Самое большое сердце", 1], ["Главный хитрец", 2], ["Душа компании", 3], ["Главный мечтатель", 4]
+];
+function screenBoard(keepScroll) {
+  view = "board";
+  setWide(true);
+  const pl = memory.players.filter(validPlayer);
+  let body = "";
+  if (!pl.length) {
+    body = `<div class="empty">Пока здесь никого нет. Пусть каждый в семье пройдёт тест, и герои появятся на табло.</div>`;
+  } else {
+    body += `<div class="cards">${pl.map((p, i) => { const h = heroById(p.hero); const old = seen.has(p.id); return `<div class="pcard ${old ? "old" : ""}" style="background:linear-gradient(145deg,${h.c1},${h.c2});animation-delay:${old ? 0 : (i % 8) * 90}ms"><button class="del" data-id="${p.id}" type="button" aria-label="Убрать ${esc(p.name)} с табло">×</button><div class="emo">${h.emoji}</div><div class="who">${esc(p.name)}</div><div class="as">это ${esc(h.name)}</div><div class="pc">${p.pct}%</div></div>`; }).join("")}</div>`;
+    if (pl.length >= 2) {
+      const aw = AWARDS.map(([t, i]) => { const best = pl.reduce((a, b) => b.vec[i] > a.vec[i] ? b : a); return `<div class="award"><small>${t}</small><strong>${esc(best.name)}</strong></div>`; }).join("");
+      let near = null, far = null;
+      for (let i = 0; i < pl.length; i++) for (let j = i + 1; j < pl.length; j++) {
+        const d = dist(pl[i].vec, pl[j].vec);
+        if (!near || d < near.d) near = { a: pl[i], b: pl[j], d };
+        if (!far || d > far.d) far = { a: pl[i], b: pl[j], d };
+      }
+      const twin = x => Math.max(40, Math.round(100 - x.d * 5));
+      body += `<div class="awards">${aw}
+        <div class="award"><small>Самые похожие</small><strong>${esc(near.a.name)} и ${esc(near.b.name)}</strong><div style="color:var(--muted);font-size:14px">характеры совпали на ${twin(near)}%</div></div>
+        <div class="award"><small>Полные противоположности</small><strong>${esc(far.a.name)} и ${esc(far.b.name)}</strong><div style="color:var(--muted);font-size:14px">поэтому вам так интересно вместе</div></div></div>`;
+    }
+    const mean = [0,1,2,3,4].map(i => pl.reduce((s, p) => s + p.vec[i], 0) / pl.length);
+    const fh = rank(mean)[0].h;
+    body += `<div class="family-hero"><div class="emo">${fh.emoji}</div><div><small>${pl.length > 1 ? "Если склеить всю семью в одного героя, получится" : "Пока вас один, но герой уже есть:"}</small><strong>${esc(fh.name)}</strong><small>${esc(fh.tag)}</small></div></div>`;
+  }
+  app.innerHTML = `
+    ${topbar('<button class="linkbtn" id="home" type="button">← К тесту</button>')}
+    <div class="board-head"><div><h2>Семейное табло</h2><p class="sync ${shared ? "live" : ""}">${syncLabel()}${pl.length ? " Сейчас на табло: " + pl.length + "." : ""}</p></div><button class="btn small" id="again" type="button">Пройти тест</button></div>
+    ${body}
+    ${pl.length ? '<button class="linkbtn" id="clear" type="button">Очистить табло</button>' : ""}`;
+  pl.forEach(p => seen.add(p.id));
+  startClock();
+  if (!keepScroll) window.scrollTo(0, 0);
+  document.getElementById("home").onclick = screenStart;
+  document.getElementById("again").onclick = screenStart;
+  app.querySelectorAll(".del").forEach(b => b.onclick = () => {
+    memory.players = memory.players.filter(p => p.id !== b.dataset.id);
+    save({ players: memory.players, last: store.last });
+    if (playersCol) Promise.resolve().then(() => playersCol.doc(b.dataset.id).delete()).catch(() => {});
+    screenBoard(true);
+  });
+  const clr = document.getElementById("clear");
+  if (clr) {
+    let armed = false;
+    clr.onclick = () => {
+      if (!armed) { armed = true; clr.textContent = "Точно очистить? Нажми ещё раз"; setTimeout(() => { armed = false; clr.textContent = "Очистить табло"; }, 3500); return; }
+      const ids = memory.players.map(p => p.id);
+      memory.players = []; save({ players: [], last: store.last });
+      if (playersCol) ids.forEach(id => { Promise.resolve().then(() => playersCol.doc(id).delete()).catch(() => {}); });
+      screenBoard(true);
+    };
+  }
+}
+
+/* ---------- картинка для чата ---------- */
+function wrap(ctx, text, x, y, maxW, lh) {
+  const words = text.split(" "); let line = "";
+  for (const w of words) {
+    const t = line ? line + " " + w : w;
+    if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, y); line = w; y += lh; } else line = t;
+  }
+  ctx.fillText(line, x, y); return y + lh;
+}
+function showCard(p) {
+  const h = heroById(p.hero);
+  const W = 1080, H = 1500;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, h.c1); bg.addColorStop(1, h.c2);
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = "rgba(255,255,255,0.7)";
+  for (let i = 0; i < 70; i++) { const x = (i * 197) % W, y = (i * 331) % H, r = 2 + (i % 4); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  g.textAlign = "center"; g.fillStyle = "#fff";
+  g.font = "600 38px Onest, sans-serif"; g.globalAlpha = .9;
+  g.fillText(p.name + ", ты у нас", W / 2, 120); g.globalAlpha = 1;
+  g.beginPath(); g.arc(W / 2, 420, 230, 0, 7); g.fillStyle = "rgba(255,255,255,0.22)"; g.fill();
+  g.font = "250px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; g.fillStyle = "#fff"; g.textBaseline = "alphabetic";
+  g.fillText(h.emoji, W / 2, 500);
+  g.font = "800 110px Unbounded, 'Arial Black', sans-serif"; g.fillStyle = "#fff";
+  let fs = 110; while (g.measureText(h.name).width > W - 120 && fs > 50) { fs -= 6; g.font = `800 ${fs}px Unbounded, 'Arial Black', sans-serif`; }
+  g.fillText(h.name, W / 2, 790);
+  g.font = "500 36px Onest, sans-serif"; g.globalAlpha = .85; g.fillText(h.from + " · совпадение " + p.pct + "%", W / 2, 850); g.globalAlpha = 1;
+  g.font = "500 44px Onest, sans-serif"; g.fillStyle = "#fff";
+  let y = wrap(g, h.tag, W / 2, 940, W - 180, 58);
+  g.fillStyle = "rgba(0,0,0,0.28)"; const bx = 70, bw = W - 140, by = y + 20, bh = 250;
+  g.beginPath(); g.roundRect ? g.roundRect(bx, by, bw, bh, 36) : g.rect(bx, by, bw, bh); g.fill();
+  g.fillStyle = "#ffd25e"; g.font = "700 28px Onest, sans-serif"; g.fillText("ПРЕДСКАЗАНИЕ НА 2027 ГОД", W / 2, by + 56);
+  g.fillStyle = "#fff"; g.font = "500 38px Onest, sans-serif"; wrap(g, h.prophecy, W / 2, by + 112, bw - 80, 50);
+  g.font = "600 30px Onest, sans-serif"; g.globalAlpha = .85; g.fillText("Новый год 2027 · семейный тест", W / 2, H - 50); g.globalAlpha = 1;
+  document.getElementById("modal-img").src = c.toDataURL("image/png");
+  document.getElementById("modal").classList.remove("hidden");
+}
+document.getElementById("modal-close").onclick = () => document.getElementById("modal").classList.add("hidden");
+document.getElementById("modal").addEventListener("click", e => { if (e.target.id === "modal") e.currentTarget.classList.add("hidden"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("modal").classList.add("hidden"); });
+
+/* ---------- снег ---------- */
+(function snow() {
+  const cv = document.getElementById("snow"), ctx = cv.getContext("2d");
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w, h, flakes = [];
+  function size() { w = cv.width = innerWidth; h = cv.height = innerHeight; flakes = Array.from({ length: Math.round(Math.min(110, w / 9)) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.8, s: .3 + Math.random() * 1, d: Math.random() * 6 })); }
+  size(); addEventListener("resize", size);
+  function draw(t) {
+    ctx.clearRect(0, 0, w, h); ctx.fillStyle = "rgba(255,255,255,.8)";
+    flakes.forEach(f => { f.y += f.s; f.x += Math.sin(t / 1500 + f.d) * .4; if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; } ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); });
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+screenStart();
+connectShared();
+</script>
+</body>
+</html>
