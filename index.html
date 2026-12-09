@@ -97,7 +97,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .kicker { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
 .medal { position: relative; width: 210px; height: 210px; margin: 14px auto 18px; border-radius: 50%; display: grid; place-items: center; font-size: 104px; line-height: 1; box-shadow: 0 0 0 6px #ffffff2e, 0 0 0 12px #ffffff14, 0 20px 60px #0008; animation: pop .7s cubic-bezier(.2,1.4,.4,1) both; }
 .medal::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #ffffff55, transparent 50%); }
-.medal span { filter: drop-shadow(0 6px 8px #0006); }
+.medal span { filter: drop-shadow(0 6px 8px #0006); display: grid; place-items: center; }
+.port { display: block; max-width: 82%; max-height: 82%; object-fit: contain; margin: auto; filter: drop-shadow(0 6px 8px #0006); }
+.medal .port { width: 160px; height: 160px; max-width: none; max-height: none; }
+.pcard .emo .port { height: 76px; width: auto; max-width: 100%; }
+.family-hero .emo .port { height: 84px; width: auto; max-width: 100px; }
 @keyframes pop { from { transform: scale(.3) rotate(-14deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
 .hname { font-size: clamp(34px, 9vw, 50px); font-weight: 800; letter-spacing: -0.02em; }
 .hfrom { color: var(--muted); font-size: 14px; margin: 6px 0 10px; }
@@ -357,6 +361,8 @@ function rank(vec) {
 }
 const pctOf = d => Math.max(58, Math.min(99, Math.round(99 - d * 4.2)));
 const heroById = id => HEROES.find(h => h.id === id);
+/* Портрет героя: img/<id>.png; если файла нет, показываем смайлик. */
+const portrait = h => `<img class="port" src="img/${h.id}.png" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${h.emoji}'}))">`;
 
 /* ---------- хранилище ---------- */
 const KEY = "ng2027-family";
@@ -517,7 +523,7 @@ function screenResult(p) {
   app.innerHTML = `
     <div class="result">
       <p class="kicker">${esc(p.name)}, ты у нас</p>
-      <div class="medal" style="background:linear-gradient(145deg,${h.c1},${h.c2})"><span>${h.emoji}</span></div>
+      <div class="medal" style="background:linear-gradient(145deg,${h.c1},${h.c2})"><span>${portrait(h)}</span></div>
       <h2 class="hname">${esc(h.name)}</h2>
       <p class="hfrom">${esc(h.from)}</p>
       <div class="match">Совпадение ${p.pct}%</div>
@@ -560,7 +566,7 @@ function screenBoard(keepScroll) {
   if (!pl.length) {
     body = `<div class="empty">Пока здесь никого нет. Пусть каждый в семье пройдёт тест, и герои появятся на табло.</div>`;
   } else {
-    body += `<div class="cards">${pl.map((p, i) => { const h = heroById(p.hero); const old = seen.has(p.id); return `<div class="pcard ${old ? "old" : ""}" style="background:linear-gradient(145deg,${h.c1},${h.c2});animation-delay:${old ? 0 : (i % 8) * 90}ms"><button class="del" data-id="${p.id}" type="button" aria-label="Убрать ${esc(p.name)} с табло">×</button><div class="emo">${h.emoji}</div><div class="who">${esc(p.name)}</div><div class="as">это ${esc(h.name)}</div><div class="pc">${p.pct}%</div></div>`; }).join("")}</div>`;
+    body += `<div class="cards">${pl.map((p, i) => { const h = heroById(p.hero); const old = seen.has(p.id); return `<div class="pcard ${old ? "old" : ""}" style="background:linear-gradient(145deg,${h.c1},${h.c2});animation-delay:${old ? 0 : (i % 8) * 90}ms"><button class="del" data-id="${p.id}" type="button" aria-label="Убрать ${esc(p.name)} с табло">×</button><div class="emo">${portrait(h)}</div><div class="who">${esc(p.name)}</div><div class="as">это ${esc(h.name)}</div><div class="pc">${p.pct}%</div></div>`; }).join("")}</div>`;
     if (pl.length >= 2) {
       const aw = AWARDS.map(([t, i]) => { const best = pl.reduce((a, b) => b.vec[i] > a.vec[i] ? b : a); return `<div class="award"><small>${t}</small><strong>${esc(best.name)}</strong></div>`; }).join("");
       let near = null, far = null;
@@ -576,7 +582,7 @@ function screenBoard(keepScroll) {
     }
     const mean = [0,1,2,3,4].map(i => pl.reduce((s, p) => s + p.vec[i], 0) / pl.length);
     const fh = rank(mean)[0].h;
-    body += `<div class="family-hero"><div class="emo">${fh.emoji}</div><div><small>${pl.length > 1 ? "Если склеить всю семью в одного героя, получится" : "Пока вас один, но герой уже есть:"}</small><strong>${esc(fh.name)}</strong><small>${esc(fh.tag)}</small></div></div>`;
+    body += `<div class="family-hero"><div class="emo">${portrait(fh)}</div><div><small>${pl.length > 1 ? "Если склеить всю семью в одного героя, получится" : "Пока вас один, но герой уже есть:"}</small><strong>${esc(fh.name)}</strong><small>${esc(fh.tag)}</small></div></div>`;
   }
   app.innerHTML = `
     ${topbar('<button class="linkbtn" id="home" type="button">← К тесту</button>')}
@@ -616,8 +622,12 @@ function wrap(ctx, text, x, y, maxW, lh) {
   }
   ctx.fillText(line, x, y); return y + lh;
 }
-function showCard(p) {
+function loadPortrait(h) {
+  return new Promise(res => { const im = new Image(); const t = setTimeout(() => res(null), 4000); im.onload = () => { clearTimeout(t); res(im); }; im.onerror = () => { clearTimeout(t); res(null); }; im.src = "img/" + h.id + ".png"; });
+}
+async function showCard(p) {
   const h = heroById(p.hero);
+  const pic = await loadPortrait(h);
   const W = 1080, H = 1500;
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d");
@@ -630,7 +640,7 @@ function showCard(p) {
   g.fillText(p.name + ", ты у нас", W / 2, 120); g.globalAlpha = 1;
   g.beginPath(); g.arc(W / 2, 420, 230, 0, 7); g.fillStyle = "rgba(255,255,255,0.22)"; g.fill();
   g.font = "250px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; g.fillStyle = "#fff"; g.textBaseline = "alphabetic";
-  g.fillText(h.emoji, W / 2, 500);
+  if (pic) { const k = Math.min(380 / pic.width, 380 / pic.height); g.drawImage(pic, W / 2 - pic.width * k / 2, 420 - pic.height * k / 2, pic.width * k, pic.height * k); } else g.fillText(h.emoji, W / 2, 500);
   g.font = "800 110px Unbounded, 'Arial Black', sans-serif"; g.fillStyle = "#fff";
   let fs = 110; while (g.measureText(h.name).width > W - 120 && fs > 50) { fs -= 6; g.font = `800 ${fs}px Unbounded, 'Arial Black', sans-serif`; }
   g.fillText(h.name, W / 2, 790);
